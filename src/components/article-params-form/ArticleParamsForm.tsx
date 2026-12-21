@@ -73,7 +73,6 @@ export const ArticleParamsForm = ({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     onApply(formState);
-    setIsOpen(false);
   };
 
   const handleReset = (): void => {
