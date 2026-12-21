@@ -1,4 +1,8 @@
 .main {
-	--bg-color: #fff;
-	background-color: var(--bg-color, #fff);
+  --bg-color: #fff;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--bg-color, #fff);
 }
