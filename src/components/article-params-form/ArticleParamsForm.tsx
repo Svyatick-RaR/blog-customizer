@@ -63,7 +63,6 @@ export const ArticleParamsForm = ({
   const handleReset = (): void => {
     setFormState(defaultArticleState);
     onApply(defaultArticleState);
-    setIsOpen(false);
   };
 
   return (
