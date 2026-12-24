@@ -15,10 +15,6 @@ export const App = (): React.JSX.Element => {
   const [articleState, setArticleState] =
     useState<ArticleStateType>(defaultArticleState);
 
-  const handleApply = (newState: ArticleStateType): void => {
-    setArticleState(newState);
-  };
-
   return (
     <main
       className={clsx(styles.main)}
@@ -32,7 +28,7 @@ export const App = (): React.JSX.Element => {
         } as CSSProperties
       }
     >
-      <ArticleParamsForm onApply={handleApply} />
+      <ArticleParamsForm onApply={setArticleState} />
       <Article />
     </main>
   );

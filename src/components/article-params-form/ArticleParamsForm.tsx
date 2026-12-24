@@ -7,14 +7,17 @@ import {
   fontSizeOptions,
 } from '@/constants/articleProps';
 import { clsx } from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Select } from 'src/ui/select';
 import { Separator } from 'src/ui/separator';
+import { Text } from 'src/ui/text';
 
-import type { ArticleStateType } from '@/constants/articleProps';
+import { useSidebarClose } from './hooks/useSidebarClose';
+
+import type { ArticleStateType, OptionType } from '@/constants/articleProps.ts';
 
 import styles from './ArticleParamsForm.module.scss';
 
@@ -35,44 +38,26 @@ export const ArticleParamsForm = ({
     setIsOpen((currentIsOpen) => !currentIsOpen);
   };
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  useSidebarClose({
+    isOpen,
+    asideRef,
+    arrowButtonRef,
+    onClose: (): void => setIsOpen(false),
+  });
 
-    const handleClickOutside = (event: MouseEvent): void => {
-      const target = event.target;
-
-      if (
-        target instanceof Node &&
-        asideRef.current &&
-        !asideRef.current.contains(target) &&
-        !arrowButtonRef.current?.contains(target)
-      ) {
-        setIsOpen(false);
-      }
+  const handleChange =
+    (key: keyof ArticleStateType) =>
+    (option: OptionType): void => {
+      setFormState((currentState) => ({
+        ...currentState,
+        [key]: option,
+      }));
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return (): void => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen]);
-
-  const handleChange = <K extends keyof ArticleStateType>(
-    key: K,
-    value: ArticleStateType[K]
-  ): void => {
-    setFormState((currentState) => ({
-      ...currentState,
-      [key]: value,
-    }));
-  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     onApply(formState);
+    setIsOpen(false);
   };
 
   const handleReset = (): void => {
@@ -93,14 +78,16 @@ export const ArticleParamsForm = ({
           [styles.container_open]: isOpen,
         })}
       >
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <h2 className={styles.title}>Задайте параметры</h2>
+        <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
+          <Text as="h2" size={31} weight={800} uppercase>
+            Задайте параметры
+          </Text>
 
           <Select
             title="Шрифт"
             options={fontFamilyOptions}
             selected={formState.fontFamilyOption}
-            onChange={(option) => handleChange('fontFamilyOption', option)}
+            onChange={handleChange('fontFamilyOption')}
           />
 
           <RadioGroup
@@ -108,14 +95,14 @@ export const ArticleParamsForm = ({
             name="radio"
             options={fontSizeOptions}
             selected={formState.fontSizeOption}
-            onChange={(option) => handleChange('fontSizeOption', option)}
+            onChange={handleChange('fontSizeOption')}
           />
 
           <Select
             title="Цвет шрифта"
             options={fontColors}
             selected={formState.fontColor}
-            onChange={(option) => handleChange('fontColor', option)}
+            onChange={handleChange('fontColor')}
           />
 
           <Separator />
@@ -124,23 +111,18 @@ export const ArticleParamsForm = ({
             title="Цвет фона"
             options={backgroundColors}
             selected={formState.backgroundColor}
-            onChange={(option) => handleChange('backgroundColor', option)}
+            onChange={handleChange('backgroundColor')}
           />
 
           <Select
             title="Ширина контента"
             options={contentWidthArr}
             selected={formState.contentWidth}
-            onChange={(option) => handleChange('contentWidth', option)}
+            onChange={handleChange('contentWidth')}
           />
 
           <div className={styles.bottomContainer}>
-            <Button
-              title="Сбросить"
-              htmlType="button"
-              type="clear"
-              onClick={handleReset}
-            />
+            <Button title="Сбросить" htmlType="reset" type="clear" />
             <Button title="Применить" htmlType="submit" type="apply" />
           </div>
         </form>
